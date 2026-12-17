@@ -1,0 +1,26 @@
+{
+  "instructions": ["/etc/opencode/assistant.md"],
+  "timezone": "{env:TZ}",
+  "automations": true,
+  "update": "disable",
+  "mcp": {
+    "servers": {
+      "chrome": {
+        "type": "local",
+        "command": [
+          "chrome-devtools-mcp",
+          "--no-usage-statistics",
+          "--no-performance-crux",
+          "--browserUrl",
+          "{env:CHROME_URL}"
+        ]
+      },
+      "exa": {
+        "type": "remote",
+        "url": "{env:EXA_MCP_URL}",
+        "headers": { "x-api-key": "{env:EXA_API_KEY}" },
+        "oauth": false
+      }
+    }
+  }
+}
