@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["github-actions", "npm"],
+  "timezone": "America/Los_Angeles",
+  "schedule": ["* * * * 2"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* * * * 2"]
+  },
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true
+}

@@ -1,0 +1,40 @@
+name: Update devenv
+
+on:
+  schedule:
+    - cron: '0 0 * * 2'
+      timezone: America/Los_Angeles
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update-devenv
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - run: nix profile add nixpkgs#devenv
+      - run: devenv update
+      - uses: peter-evans/create-pull-request@v8
+        id: update
+        with:
+          token: ${{ secrets.DEPENDENCY_TOKEN }}
+          add-paths: devenv.lock
+          base: main
+          branch: automation/devenv
+          title: Update devenv inputs
+          commit-message: Update devenv inputs
+          body: Refresh the pinned Nix inputs with `devenv update`.
+          delete-branch: true
+      - if: steps.update.outputs.pull-request-operation == 'created' || steps.update.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDENCY_TOKEN }}
+          PR_NUMBER: ${{ steps.update.outputs.pull-request-number }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash
